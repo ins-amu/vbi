@@ -1,5 +1,6 @@
 import os
 import subprocess
+import sys
 from setuptools import setup, Extension, find_packages
 from setuptools.command.build_ext import build_ext
 
@@ -39,13 +40,32 @@ class CustomBuildExtCommand(build_ext):
         super().run()
 
 
+def openmp_flags():
+    """Return (include_dirs, compile_args, link_args) for OpenMP."""
+    if sys.platform != "darwin":
+        return [], ["-fopenmp"], ["-fopenmp"]
+    # Apple clang has no -fopenmp: needs Homebrew libomp (brew install libomp).
+    try:
+        prefix = subprocess.check_output(
+            ["brew", "--prefix", "libomp"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        prefix = "/opt/homebrew/opt/libomp"
+    return (
+        [f"{prefix}/include"],
+        ["-Xpreprocessor", "-fopenmp"],
+        [f"-L{prefix}/lib", f"-Wl,-rpath,{prefix}/lib", "-lomp"],
+    )
+
+
 def create_extension(model):
+    omp_inc, omp_compile, omp_link = openmp_flags()
     return Extension(
         f"vbi.models.cpp._src._{model}",
         sources=[f"{SRC_DIR}/{model}_wrap.cxx"],
-        include_dirs=[SRC_DIR],
-        extra_compile_args=["-std=c++11", "-O2", "-fPIC", "-fopenmp"],
-        extra_link_args=["-fopenmp"],
+        include_dirs=[SRC_DIR] + omp_inc,
+        extra_compile_args=["-std=c++11", "-O2", "-fPIC"] + omp_compile,
+        extra_link_args=omp_link,
         language="c++",
     )
 
