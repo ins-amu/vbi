@@ -21,7 +21,7 @@ except ImportError as e:
     ) from e
 
 try:
-    from sbi.inference import SNPE, SNLE, SNRE
+    from sbi.inference import NLE, NPE, NRE
     from sbi.utils.user_input_checks import process_prior
 except ImportError as e:
     raise ImportError(
@@ -102,15 +102,15 @@ class Inference(object):
             theta = theta[:, None]
 
         if method == "SNPE":
-            inference = SNPE(
+            inference = NPE(
                 prior=prior, density_estimator=density_estimator, device=device
             )
         elif method == "SNLE":
-            inference = SNLE(
+            inference = NLE(
                 prior=prior, density_estimator=density_estimator, device=device
             )
         elif method == "SNRE":
-            inference = SNRE(
+            inference = NRE(
                 prior=prior, density_estimator=density_estimator, device=device
             )
         else:
