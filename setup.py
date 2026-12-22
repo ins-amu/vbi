@@ -13,8 +13,11 @@ def get_version():
                 return line.split('=')[1].strip().strip('"\'')
 
 
-# Check for environment variable to control C++ compilation
-SKIP_CPP = os.environ.get('SKIP_CPP', '').lower() in ('1', 'true', 'yes')
+# C++ extensions are not supported on Windows; elsewhere SKIP_CPP controls compilation
+SKIP_CPP = (
+    sys.platform == "win32"
+    or os.environ.get('SKIP_CPP', '').lower() in ('1', 'true', 'yes')
+)
 
 SRC_DIR = "vbi/models/cpp/_src"
 
@@ -22,7 +25,7 @@ SRC_DIR = "vbi/models/cpp/_src"
 class CustomBuildExtCommand(build_ext):
     def run(self):
         if SKIP_CPP:
-            print("Skipping C++ compilation due to SKIP_CPP environment variable")
+            print("Skipping C++ compilation (Windows or SKIP_CPP environment variable)")
             return
 
         swig_files = [f for f in os.listdir(SRC_DIR) if f.endswith(".i")]
