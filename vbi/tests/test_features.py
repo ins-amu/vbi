@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 import pytest
-from vbi.feature_extraction.features import (abs_energy, average_power, auc, auc_lim, calc_var, calc_std, calc_mean, calc_centroid, calc_kurtosis, calc_skewness, calc_max, calc_min, calc_median, mean_abs_dev, median_abs_dev, rms, interq_range, zero_crossing)
+from vbi.feature_extraction.features import (abs_energy, average_power, auc, auc_lim, calc_var, calc_std, calc_mean, calc_centroid, calc_kurtosis, calc_skewness, calc_max, calc_min, calc_median, mean_abs_dev, median_abs_dev, rms, interq_range, zero_crossing, coactivation_degree)
 from parameterized import parameterized
 
 
@@ -382,6 +382,17 @@ class TestZeroCrossing(unittest.TestCase):
             else:
                 np.testing.assert_allclose(values[i], expected_values[i])
         self.assertEqual(labels, expected_labels)
+
+@pytest.mark.short
+@pytest.mark.fast
+class TestCoactivationDegree(unittest.TestCase):
+
+    def test_cor_uses_global_signal_over_regions(self):
+        # Global signal is [1, -1, 1, -1]: regions 0 and 1 follow it, region 2 opposes it.
+        ts = np.array([[1, -1, 1, -1], [1, -1, 1, -1], [-1, 1, -1, 1]])
+        values = coactivation_degree(ts, modality="cor")
+        np.testing.assert_allclose(values, [[1] * 4, [1] * 4, [-1] * 4])
+
 
 @pytest.mark.short
 @pytest.mark.fast

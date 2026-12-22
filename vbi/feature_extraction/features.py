@@ -1107,7 +1107,7 @@ def coactivation_degree(ts: np.ndarray, modality="noncor"):
     nn, nt = ts.shape
     ts = stats.zscore(ts, axis=1)
     if modality == "cor":
-        global_signal = stats.zscore(np.mean(ts, axis=1))
+        global_signal = stats.zscore(np.mean(ts, axis=0))
 
     M = np.zeros((nn, nt))
     for i in range(nn):
