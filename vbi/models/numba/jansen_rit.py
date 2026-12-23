@@ -189,8 +189,11 @@ class ParJR:
         self.C2 = C2
         self.C3 = C3
 
-        self.sigma = np.sqrt(dt) * noise_amp
+        self.update_sigma()
         self.initial_state = np.zeros(6 * self.nn)  # set by caller later
+
+    def update_sigma(self):
+        self.sigma = np.sqrt(self.dt) * self.noise_amp
 
 
 # ---------------------------------------------------------------
@@ -683,6 +686,9 @@ class JR_sde(BaseNumbaModel):
                     setattr(self.P, k, v)
                 else:
                     raise ValueError(f"Invalid parameter: {k}")
+            # keep sigma if the caller gave it directly
+            if ("dt" in par or "noise_amp" in par) and "sigma" not in par:
+                self.P.update_sigma()
 
         # Optionally replace initial state
         if x0 is not None:
