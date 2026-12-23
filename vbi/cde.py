@@ -547,7 +547,7 @@ class MDNEstimator(ConditionalDensityEstimator):
             return anp.full((n_cond, n_samples, D_out), anp.nan)
 
         z = rng.randn(n_cond, n_candidates, D_out)
-        candidate_samples = chosen_mu + anp.einsum("ncsi,ncs->nci", L_cov_factor, z)
+        candidate_samples = chosen_mu + anp.einsum("ncis,ncs->nci", L_cov_factor, z)
 
         if log_prob_threshold is not None:
             # Compute log_probs for all candidates

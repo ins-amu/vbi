@@ -188,6 +188,17 @@ class TestMDNEstimator:
             params = anp.random.randn(5, 2)
             mdn.log_prob(features, params)
 
+    def test_samples_match_log_prob_covariance(self):
+        """Samples must have the covariance that log_prob uses."""
+        mdn = cde.MDNEstimator(param_dim=2, feature_dim=1, n_components=1)
+        L = np.array([[2.0, 0.0], [-1.5, 1.0]])  # precision = L.T @ L
+        mdn.weights, mdn._dims_inferred = {}, True
+        mdn._forward_pass = lambda w, x: (
+            np.ones((1, 1)), np.zeros((1, 1, 2)), L[None, None], None
+        )
+        s = mdn.sample(np.zeros((1, 1)), 50000, np.random.RandomState(0))[0]
+        np.testing.assert_allclose(np.cov(s.T), np.linalg.inv(L.T @ L), atol=0.05)
+
 
 @pytest.mark.skipif(not AUTOGRAD_AVAILABLE, reason="autograd not available")
 @pytest.mark.skipif(not CDE_AVAILABLE, reason="vbi.cde not available")
