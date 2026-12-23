@@ -264,6 +264,16 @@ class TestMAFEstimator:
             params = anp.random.randn(5, 2)
             maf.log_prob(features, params)
 
+    def test_maf_density_integrates_to_one(self):
+        """The density is in the units of params, not in z-scored ones."""
+        rng = np.random.RandomState(0)
+        params, features = 10 * rng.randn(500, 1) + 3, rng.randn(500, 1)
+        maf = cde.MAFEstimator(n_flows=2, hidden_units=8)
+        maf.train(params, features, n_iter=50, use_tqdm=False)
+        grid = np.linspace(-150, 150, 6001)[:, None]
+        density = np.exp(maf.log_prob(np.zeros_like(grid), grid))
+        np.testing.assert_allclose(density.sum() * 0.05, 1.0, atol=0.02)
+
 
 @pytest.mark.skipif(not CDE_AVAILABLE, reason="vbi.cde not available")
 class TestCDEBasicImports:
