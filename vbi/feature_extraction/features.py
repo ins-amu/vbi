@@ -423,7 +423,7 @@ def calc_skewness(ts: np.ndarray, indices: List[int] = None, verbose=False):
 
     """
 
-    info, n = prepare_input_ts(ts, indices)
+    info, ts = prepare_input_ts(ts, indices)
     if not info:
         if verbose:
             print("Error in calc_skewness")
@@ -782,9 +782,9 @@ def kop(ts: np.ndarray, indices: List[int] = None, verbose=False, extract_phase=
             analytic_signal = hilbert(ts, axis=1)
             amplitude_envelope = np.abs(analytic_signal)
             instantaneous_phase = np.unwrap(np.angle(analytic_signal))
-            R = km_order(instantaneous_phase, indices=indices, avg=True)
+            R = km_order(instantaneous_phase, avg=True)
         else:
-            R = km_order(ts, indices=indices, avg=True)
+            R = km_order(ts, avg=True)
         return R, ["kop"]
 
 
@@ -929,8 +929,8 @@ def fc_sum(x: np.ndarray, positive=False, masks: Dict[str, np.ndarray] = None, v
     values = np.array([])
     for key in masks.keys():
         mask = masks[key]
-        fc = fc * mask
-        v = np.sum(np.abs(fc)) - np.trace(np.abs(fc))
+        fc_masked = np.abs(fc * mask)
+        v = np.sum(fc_masked) - np.trace(fc_masked)
         values = np.append(values, v)
     labels = [f"{label}_{key}" for key in masks.keys()]
 
@@ -1469,12 +1469,12 @@ def calc_entropy_bin(ts: np.ndarray, prob: str = "standard", average: bool = Fal
 
     def one_dim(x):
         if prob == "standard":
-            value, counts = np.unique(ts, return_counts=True)
+            value, counts = np.unique(x, return_counts=True)
             p = counts / counts.sum()
         elif prob == "kde":
-            p = kde(ts)
+            p = kde(x)
         elif prob == "gauss":
-            p = gaussian(ts)
+            p = gaussian(x)
 
         if np.sum(p) == 0:
             return 0.0
@@ -1483,12 +1483,12 @@ def calc_entropy_bin(ts: np.ndarray, prob: str = "standard", average: bool = Fal
         p = p[np.where(p != 0)]
 
         # If probability all in one value, there is no entropy
-        if np.log2(len(ts)) == 1:
+        if np.log2(len(x)) == 1:
             return 0.0
-        elif np.sum(p * np.log2(p)) / np.log2(len(ts)) == 0:
+        elif np.sum(p * np.log2(p)) / np.log2(len(x)) == 0:
             return 0.0
         else:
-            return -np.sum(p * np.log2(p)) / np.log2(len(ts))
+            return -np.sum(p * np.log2(p)) / np.log2(len(x))
 
     info, ts = prepare_input_ts(ts)
     if not info:
@@ -1708,11 +1708,10 @@ def spectrum_moments(
         labels of the features
     """
 
-    info, n = prepare_input_ts(ts)
+    info, ts = prepare_input_ts(ts)
     if not info:
-        return [np.nan] * n, [f"spectrum_moment_{i}" for i in range(n)]
+        return [np.nan], ["spectrum_moment_0"]
     else:
-        ts = n
         ts = ts - ts.mean(axis=1, keepdims=True)
         # r, c = ts.shape
         if indices is None:
@@ -1738,7 +1737,7 @@ def spectrum_moments(
             psd = psd / np.max(psd, axis=1, keepdims=True)
 
         if avg:
-            psd = np.mean(psd, axis=0)
+            psd = np.mean(psd, axis=0).reshape(1, -1)
 
         for i in moments:
             _m = moment(psd, i, axis=1)
@@ -1909,11 +1908,10 @@ def wavelet_abs_mean(ts, function=None, widths=np.arange(1, 10), verbose=False):
     if function is None:
         function = scipy.signal.ricker
 
-    info, n = prepare_input_ts(ts)
+    info, ts = prepare_input_ts(ts)
     if not info:
-        return [np.nan] * n, [f"wavelet_abs_mean_{i}" for i in range(n)]
+        return [np.nan], ["wavelet_abs_mean_0"]
     else:
-        ts = n
         r, _ = ts.shape
         values = np.zeros((r, len(widths)))
         for i in range(r):
@@ -1922,7 +1920,7 @@ def wavelet_abs_mean(ts, function=None, widths=np.arange(1, 10), verbose=False):
         values = values.flatten()
         labels = [
             f"wavelet_abs_mean_n{i}_w{j}"
-            for i in range(len(values))
+            for i in range(r)
             for j in range(len(widths))
         ]
         return values, labels
@@ -1954,11 +1952,10 @@ def wavelet_std(ts, function=None, widths=np.arange(1, 10), verbose=False):
     if function is None:
         function = scipy.signal.ricker
 
-    info, n = prepare_input_ts(ts)
+    info, ts = prepare_input_ts(ts)
     if not info:
-        return [np.nan] * n, [f"wavelet_std_{i}" for i in range(n)]
+        return [np.nan], ["wavelet_std_0"]
     else:
-        ts = n
         r, _ = ts.shape
         values = np.zeros((r, len(widths)))
         for i in range(r):
@@ -1967,7 +1964,7 @@ def wavelet_std(ts, function=None, widths=np.arange(1, 10), verbose=False):
         values = values.flatten()
         labels = [
             f"wavelet_std_n{i}_w{j}"
-            for i in range(len(values))
+            for i in range(r)
             for j in range(len(widths))
         ]
         return values, labels
@@ -2030,11 +2027,10 @@ def wavelet_energy(ts, function=None, widths=np.arange(1, 10), verbose=False):
     if function is None:
         function = scipy.signal.ricker
 
-    info, n = prepare_input_ts(ts)
+    info, ts = prepare_input_ts(ts)
     if not info:
-        return [np.nan] * n, [f"wavelet_energy_{i}" for i in range(n)]
+        return [np.nan], ["wavelet_energy_0"]
     else:
-        ts = n
         r, _ = ts.shape
         values = np.zeros((r, len(widths)))
         for i in range(r):
@@ -2043,7 +2039,7 @@ def wavelet_energy(ts, function=None, widths=np.arange(1, 10), verbose=False):
         values = values.flatten()
         labels = [
             f"wavelet_energy_n{i}_w{j}"
-            for i in range(len(values))
+            for i in range(r)
             for j in range(len(widths))
         ]
         return values, labels
