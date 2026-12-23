@@ -74,3 +74,12 @@ def test_invalid_input_returns_nan(name):
     values, labels = getattr(F, name)(ts, **kwargs)
     assert np.isnan(values).all()
     assert len(values) == len(labels) == 1
+
+
+@pytest.mark.filterwarnings("ignore::RuntimeWarning")
+def test_fc_stat_keeps_its_columns_with_a_silent_region(ts):
+    silent = ts.copy()
+    silent[2] = 0
+    values, labels = F.fc_stat(silent)
+    assert labels == F.fc_stat(ts)[1]
+    assert len(values) == len(labels)

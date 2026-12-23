@@ -928,8 +928,8 @@ def matrix_stat(
         try: 
             pca = PCA(n_components=pca_num_components)
             pca_a = pca.fit_transform(A)
-        except:
-            return [np.nan], ["pca_error"]
+        except ValueError:  # NaN in A, or fewer rows than components
+            pca_a = np.full(A.shape, np.nan)
         
         for f in features:
             v = eval(f)(pca_a.reshape(-1))
@@ -937,7 +937,10 @@ def matrix_stat(
             labels.append(f"pca_{f}")
 
     if eigenvalues:
-        eigen_vals_A, _ = LA.eig(A)
+        try:
+            eigen_vals_A, _ = LA.eig(A)
+        except LA.LinAlgError:  # NaN in A
+            eigen_vals_A = np.full(len(A), np.nan)
         for f in features:
             v = eval(f)(np.real(eigen_vals_A[:-1]))
             values.append(v)
