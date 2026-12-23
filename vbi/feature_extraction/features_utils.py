@@ -1428,6 +1428,12 @@ def spectral_variation(freq, fmag):
     return values, labels
 
 
+def ricker(points, a):
+    """Ricker (Mexican hat) wavelet, as scipy.signal.ricker, which was removed in SciPy 1.15."""
+    x2 = (np.arange(points) - (points - 1.0) / 2) ** 2 / a**2
+    return 2 / (np.sqrt(3 * a) * np.pi**0.25) * (1 - x2) * np.exp(-x2 / 2)
+
+
 def wavelet(signal, function=None, widths=np.arange(1, 10)):
     """Computes CWT (continuous wavelet transform) of the signal.
 
@@ -1436,7 +1442,7 @@ def wavelet(signal, function=None, widths=np.arange(1, 10)):
     signal : nd-array
         Input from which CWT is computed
     function :  wavelet function
-        Default: scipy.signal.ricker
+        Default: ricker
     widths :  nd-array
         Widths to use for transformation
         Default: np.arange(1,10)
@@ -1450,7 +1456,7 @@ def wavelet(signal, function=None, widths=np.arange(1, 10)):
     """
     
     if function is None:
-        function = scipy.signal.ricker
+        function = ricker
 
     if isinstance(function, str):
         function = eval(function)
@@ -1458,7 +1464,12 @@ def wavelet(signal, function=None, widths=np.arange(1, 10)):
     if isinstance(widths, str):
         widths = eval(widths)
 
-    cwt = scipy.signal.cwt(signal, function, widths)
+    # as scipy.signal.cwt, which was removed in SciPy 1.15
+    signal = np.asarray(signal)
+    cwt = np.empty((len(widths), len(signal)))
+    for i, width in enumerate(widths):
+        kernel = function(min(10 * width, len(signal)), width)[::-1]
+        cwt[i] = np.convolve(signal, kernel, mode="same")
 
     return cwt
 

@@ -1866,7 +1866,7 @@ def wavelet_abs_mean_1d(ts, function=None, widths=np.arange(1, 10), verbose=Fals
     ts : nd-array
         Input from which CWT is computed
     function :  wavelet function
-        Default: scipy.signal.ricker
+        Default: ricker
     widths :  nd-array
         Widths to use for transformation
         Default: np.arange(1,10)
@@ -1877,9 +1877,6 @@ def wavelet_abs_mean_1d(ts, function=None, widths=np.arange(1, 10), verbose=Fals
         CWT absolute mean value
 
     """
-    if function is None:
-        function = scipy.signal.ricker
-    
     return tuple(np.abs(np.mean(wavelet(ts, function, widths), axis=1)))
 
 
@@ -1892,7 +1889,7 @@ def wavelet_abs_mean(ts, function=None, widths=np.arange(1, 10), verbose=False):
     ts : nd-array [n_regions x n_samples]
         Input from which CWT is computed
     function :  wavelet function
-        Default: scipy.signal.ricker
+        Default: ricker
     widths :  nd-array
         Widths to use for transformation
         Default: np.arange(1,10)
@@ -1905,9 +1902,6 @@ def wavelet_abs_mean(ts, function=None, widths=np.arange(1, 10), verbose=False):
         labels of the features
     """
     
-    if function is None:
-        function = scipy.signal.ricker
-
     info, ts = prepare_input_ts(ts)
     if not info:
         return [np.nan], ["wavelet_abs_mean_0"]
@@ -1935,7 +1929,7 @@ def wavelet_std(ts, function=None, widths=np.arange(1, 10), verbose=False):
     ts : nd-array [n_regions x n_samples]
         Input from which CWT is computed
     function :  wavelet function
-        Default: scipy.signal.ricker
+        Default: ricker
     widths :  nd-array
         Widths to use for transformation
         Default: np.arange(1,10)
@@ -1949,9 +1943,6 @@ def wavelet_std(ts, function=None, widths=np.arange(1, 10), verbose=False):
 
     """
     
-    if function is None:
-        function = scipy.signal.ricker
-
     info, ts = prepare_input_ts(ts)
     if not info:
         return [np.nan], ["wavelet_std_0"]
@@ -1983,7 +1974,7 @@ def wavelet_energy_1d(ts, function=None, widths=np.arange(1, 10), verbose=False)
     signal : nd-array
         Input from which CWT is computed
     function :  wavelet function
-        Default: scipy.signal.ricker
+        Default: ricker
     widths :  nd-array
         Widths to use for transformation
         Default: np.arange(1,10)
@@ -1994,8 +1985,6 @@ def wavelet_energy_1d(ts, function=None, widths=np.arange(1, 10), verbose=False)
         CWT energy
 
     """
-    if function is None:
-        function = scipy.signal.ricker
     cwt = wavelet(ts, function, widths)
     energy = np.sqrt(np.sum(cwt**2, axis=1) / np.shape(cwt)[1])
 
@@ -2011,7 +2000,7 @@ def wavelet_energy(ts, function=None, widths=np.arange(1, 10), verbose=False):
     ts : nd-array [n_regions x n_samples]
         Input from which CWT is computed
     function :  wavelet function
-        Default: scipy.signal.ricker
+        Default: ricker
     widths :  nd-array
         Widths to use for transformation
         Default: np.arange(1,10)
@@ -2024,9 +2013,6 @@ def wavelet_energy(ts, function=None, widths=np.arange(1, 10), verbose=False):
         labels of the features
 
     """
-    if function is None:
-        function = scipy.signal.ricker
-
     info, ts = prepare_input_ts(ts)
     if not info:
         return [np.nan], ["wavelet_energy_0"]
