@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Output changes
+These fixes change feature values. Extract the affected features again and retrain models trained on them; do not use a previously trained posterior with newly extracted features.
+
+- `calc_entropy_bin`: affected for every input, including the default settings. It used the whole array instead of each region, so all regions got the same value (`inf` for one region, always 0 for two regions). (#87)
+- `calc_envelope`: amplitude statistics were repeated and did not match their labels, including with the default settings. (#80)
+- `calc_skewness`: affected only with `indices`, which were ignored. (#87)
+- `fc_sum`: affected only with several `masks`; each mask was applied on top of the previous ones. (#87)
+- `kop`: affected only with `indices`, which were applied twice. This usually raised an error; repeated indices could give a wrong value. (#87)
+- `coactivation_degree`: affected only with `modality="cor"`; the global signal was averaged over time instead of regions. (#83)
+
+### Fixed
+- `calc_entropy_bin` no longer raises an error with `prob="kde"` or `prob="gauss"`. (#87)
+- `spectrum_moments` no longer raises an error with `avg=True`. (#87)
+- `wavelet_abs_mean`, `wavelet_std` and `wavelet_energy` return one label per value; the values are unchanged. (#87)
+- `spectrum_moments` and the `wavelet_*` functions return NaN on invalid input instead of raising `TypeError`. (#87)
+- Numba, C++ and CuPy MPR models can be run repeatedly without changing `t_end` and `t_cut`. (#86, #88)
+- The inference wrapper supports sbi 0.28 and trains with SNRE. (#84, #89)
+- C++ extensions are skipped on Windows. (#85)
+- C++ extensions build with Homebrew `libomp` on macOS.
+
+### Changed
+- The inference extras require `sbi>=0.23.1`.
+
+### Known issues
+- The `wavelet_*` functions fail with their default settings on recent SciPy, which removed `scipy.signal.ricker` and `scipy.signal.cwt`.
+
 ## [0.4.3] - 2026-02-17
 
 ### Added
