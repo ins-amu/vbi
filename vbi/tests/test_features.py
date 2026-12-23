@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 import pytest
-from vbi.feature_extraction.features import (abs_energy, average_power, auc, auc_lim, calc_var, calc_std, calc_mean, calc_centroid, calc_kurtosis, calc_skewness, calc_max, calc_min, calc_median, mean_abs_dev, median_abs_dev, rms, interq_range, zero_crossing, coactivation_degree)
+from vbi.feature_extraction.features import (abs_energy, average_power, auc, auc_lim, calc_var, calc_std, calc_mean, calc_centroid, calc_kurtosis, calc_skewness, calc_max, calc_min, calc_median, calc_envelope, mean_abs_dev, median_abs_dev, rms, interq_range, zero_crossing, coactivation_degree)
 from parameterized import parameterized
 
 
@@ -382,6 +382,51 @@ class TestZeroCrossing(unittest.TestCase):
             else:
                 np.testing.assert_allclose(values[i], expected_values[i])
         self.assertEqual(labels, expected_labels)
+
+
+@pytest.mark.short
+@pytest.mark.fast
+class TestCalcEnvelope(unittest.TestCase):
+
+    def setUp(self):
+        # x(t) = a * m(t) * cos(w * t), with envelope a * m(t) and phase w * t.
+        # Carrier (40) and modulation (4) complete whole cycles in n samples, so
+        # the Hilbert transform recovers both exactly.
+        n = 400
+        t = np.arange(n)
+        w = 2 * np.pi * 40 / n
+        m = 1 + 0.5 * np.cos(2 * np.pi * 4 * t / n)
+        self.ts = np.array([[1.0], [3.0]]) * m * np.cos(w * t)
+        # Closed-form [region 0, region 1] statistics of a * m(t) and w * t.
+        self.amplitude = {
+            "mean": [1.0, 3.0],
+            "std": [0.5 / np.sqrt(2), 1.5 / np.sqrt(2)],
+            "median": [1.0, 3.0],
+            "max": [1.5, 4.5],
+            "min": [0.5, 1.5],
+        }
+        self.phase = {
+            "mean": [w * (n - 1) / 2] * 2,
+            "std": [w * np.sqrt((n**2 - 1) / 12)] * 2,
+            "median": [w * (n - 1) / 2] * 2,
+            "max": [w * (n - 1)] * 2,
+            "min": [0.0] * 2,
+        }
+
+    @parameterized.expand([
+        ("default", ["mean", "std", "median", "max", "min"]),
+        ("subset", ["max", "mean"]),
+    ])
+    def test_one_value_per_statistic_and_region(self, name, features):
+        values, labels = calc_envelope(self.ts, features=features)
+
+        expected = [self.amplitude[f] for f in features] + [self.phase[f] for f in features]
+        expected_labels = [
+            f"env_{part}_{f}_{i}" for part in ("amp", "ph") for f in features for i in range(2)
+        ]
+        self.assertEqual(labels, expected_labels)
+        np.testing.assert_allclose(values, np.ravel(expected), atol=1e-9)
+
 
 @pytest.mark.short
 @pytest.mark.fast

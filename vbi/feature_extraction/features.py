@@ -874,7 +874,7 @@ def calc_envelope(
         values = np.array([])
 
         for f in features:
-            v = np.append(values, eval(f"{f}(amplitude_envelope, axis=1)"))
+            v = eval(f"{f}(amplitude_envelope, axis=1)")
             l = [f"env_amp_{f}_{j}" for j in range(len(v))]
             values = np.append(values, v)
             labels.extend(l)
