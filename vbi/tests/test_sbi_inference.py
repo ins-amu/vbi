@@ -7,7 +7,7 @@ pytest.importorskip("sbi")
 from sbi.utils import BoxUniform
 
 
-@pytest.mark.parametrize("method", ["SNPE", "SNLE"])
+@pytest.mark.parametrize("method", ["SNPE", "SNLE", "SNRE"])
 def test_train_returns_posterior(method):
     from vbi.sbi_inference import Inference
 

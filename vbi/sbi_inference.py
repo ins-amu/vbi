@@ -87,6 +87,7 @@ class Inference(object):
             device to use for training, one of "cpu", "cuda", default is "cpu"
         density_estimator: str
             density estimator to use, one of "maf", "nsf", default is "maf"
+            (not used by "SNRE", which trains a classifier instead)
         Returns
         -------
         posterior: sbi.utils object
@@ -110,9 +111,7 @@ class Inference(object):
                 prior=prior, density_estimator=density_estimator, device=device
             )
         elif method == "SNRE":
-            inference = NRE(
-                prior=prior, density_estimator=density_estimator, device=device
-            )
+            inference = NRE(prior=prior, device=device)
         else:
             raise ValueError("Invalid method: " + method)
 
