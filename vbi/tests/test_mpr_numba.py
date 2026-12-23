@@ -79,6 +79,12 @@ class testMPRSDE(unittest.TestCase):
         self.assertTrue((fc.mean() - 0.99) < 0.01)
         
 
+    def test_last_step_is_recorded(self):
+        out = MPR_sde(dict(weights=weights, t_end=100.0, tr=0.1, seed=42)).run()
+        self.assertTrue(np.all(np.diff(out["rv_t"]) > 0))
+        self.assertTrue(np.any(out["rv_d"][-1] != 0))
+        self.assertTrue(np.isfinite(out["bold_d"]).all())
+
 
 if __name__ == "__main__":
     unittest.main()

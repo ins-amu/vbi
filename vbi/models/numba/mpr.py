@@ -264,7 +264,7 @@ def integrate(P, B):
         vtilde[0] = 0
         qtilde[0] = 0
 
-        for i in range(nt - 1):
+        for i in range(nt):
             t_current = i * dt
             heun_sde(rv_current, t_current, P)
 
