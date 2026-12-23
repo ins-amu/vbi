@@ -149,8 +149,6 @@ class MPR_sde(BaseModel):
         self.iapp = check_sequence(self.iapp, self.num_nodes)
         self.noise_amp = float(self.noise_amp)
         self.rv_decimate = int(self.rv_decimate)
-        self.t_cut = float(self.t_cut) / 10.0
-        self.t_end = float(self.t_end) / 10.0
         self.RECORD_RV = int(self.RECORD_RV)
         self.RECORD_BOLD = int(self.RECORD_BOLD)
         self.noise_seed = int(self.noise_seed)
@@ -190,6 +188,8 @@ class MPR_sde(BaseModel):
             setattr(self, key, par[key])
 
         self.prepare_input()
+        t_end = float(self.t_end) / 10.0
+        t_cut = float(self.t_cut) / 10.0
 
         obj = _MPR_sde(
             self.dt,
@@ -204,8 +204,8 @@ class MPR_sde(BaseModel):
             self.iapp,
             self.noise_amp,
             self.G,
-            self.t_end,
-            self.t_cut,
+            t_end,
+            t_cut,
             self.tr,
             self.RECORD_RV,
             self.RECORD_BOLD,
@@ -226,15 +226,15 @@ class MPR_sde(BaseModel):
             bold_t = np.asarray(obj.get_bold_t())
             
             if bold_d.ndim == 2:
-                bold_d = bold_d[bold_t > self.t_cut, :]
-                bold_t = bold_t[bold_t > self.t_cut] * 10.0
+                bold_d = bold_d[bold_t > t_cut, :]
+                bold_t = bold_t[bold_t > t_cut] * 10.0
 
         if self.RECORD_RV:
             r_d = np.asarray(obj.get_r_d()).astype(np.float32)
             r_t = np.asarray(obj.get_r_t())
             if r_d.ndim == 2:
-                r_d = r_d[r_t > self.t_cut, :]
-                r_t = r_t[r_t > self.t_cut] * 10.0            
+                r_d = r_d[r_t > t_cut, :]
+                r_t = r_t[r_t > t_cut] * 10.0            
 
         return {
             "rv_t": r_t,
