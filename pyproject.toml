@@ -81,13 +81,13 @@ jax = [
 
 # Inference CPU - adds PyTorch and SBI for parameter inference (CPU only)
 inference = [
-    "sbi",
+    "sbi>=0.23",
     "torch",
 ]
 
 # Inference GPU - PyTorch with CUDA + SBI for GPU-accelerated inference
 inference-gpu = [
-    "sbi",
+    "sbi>=0.23",
     "torch",
     "cupy",
 ]
@@ -107,7 +107,7 @@ docs = [
 
 # All dependencies (torch, cupy, sbi, features, dev tools, docs, notebooks)
 all = [
-    "sbi",
+    "sbi>=0.23",
     "torch",
     "cupy",
     "pycatch22",
@@ -122,7 +122,7 @@ all = [
 
 # All dependencies without CuPy (for Docker builds where CuPy is installed separately)
 all-docker = [
-    "sbi",
+    "sbi>=0.23",
     "torch",
     "sphinx",
     "numpydoc",
