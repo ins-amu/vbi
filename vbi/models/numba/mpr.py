@@ -100,6 +100,26 @@ def f_mpr(x, t, P):
 
 
 @njit
+def fastest_rate(x, P):
+    """How fast the state can change, the largest of ``|v|/tau`` and ``pi*r`` over all nodes."""
+    return max(np.abs(x[P.nn:]).max() / P.tau, np.pi * x[:P.nn].max())
+
+
+@njit
+def small_heun_steps(x, t, P):
+    """Integrate over one ``dt`` without noise, in steps that get smaller as the state gets faster."""
+    left = P.dt
+    while left > 1e-9 * P.dt:
+        # the lower bound only makes sure that the loop ends
+        h = min(left, max(0.1 / fastest_rate(x, P), 1e-5 * P.dt))
+        k1 = f_mpr(x, t, P)
+        k2 = f_mpr(x + h * k1, t + h, P)
+        x = x + 0.5 * h * (k1 + k2)
+        left -= h
+    return x
+
+
+@njit
 def heun_sde(x, t, P):
     """
     Perform one step of Heun's method for stochastic differential equations.
@@ -125,6 +145,15 @@ def heun_sde(x, t, P):
     dt = P.dt
     dW_r = P.sigma_r * np.random.randn(nn)
     dW_v = P.sigma_v * np.random.randn(nn)
+
+    if dt * fastest_rate(x, P) > 1:
+        # v is spiking and one step of dt would overshoot, up to inf
+        x[:] = small_heun_steps(x, t, P)
+        x[:nn] += dW_r
+        x[:nn] = (x[:nn] > 0.0) * x[:nn]
+        x[nn:] += dW_v
+        return x
+
     k1 = f_mpr(x, t, P)
     x1 = x + dt * k1
     x1[:nn] += dW_r
