@@ -355,9 +355,6 @@ class MPR_sde(BaseCupyModel):
         if self.initial_state is None:
             self.set_initial_state()
 
-        self.t_end = self.t_end / 10.0
-        self.t_start = self.t_start / 10.0
-        self.t_cut = self.t_cut / 10.0
         self.eta = prepare_vec(self.eta, self.num_sim, self.engine, self.dtype)
         self.J = prepare_vec(self.J, self.num_sim, self.engine, self.dtype)
         self.delta = prepare_vec(self.delta, self.num_sim, self.engine, self.dtype)
@@ -427,6 +424,8 @@ class MPR_sde(BaseCupyModel):
     def run(self, verbose=True):
 
         self.prepare_input()
+        t_end = self.t_end / 10.0
+        t_cut = self.t_cut / 10.0
         dt = self.dt
         rv_decimate = self.rv_decimate
         r_period = dt * 10  # extenting time
@@ -437,7 +436,7 @@ class MPR_sde(BaseCupyModel):
         nn = self.num_nodes
         engine = self.engine
 
-        n_steps = int(self.t_end / dt)
+        n_steps = int(t_end / dt)
         bold_decimate = int(np.round(tr / r_period))
         
         B = self.B
@@ -482,16 +481,16 @@ class MPR_sde(BaseCupyModel):
 
         if self.RECORD_BOLD:
             bold_d = B.vo * (B.k1 * (1 - B.qq) + B.k2 * (1 - B.qq / B.vv) + B.k3 * (1 - B.vv))
-            bold_t = np.linspace(0, self.t_end - dt * bold_decimate, len(bold_d))
-            bold_d = bold_d[bold_t > self.t_cut, ...]
-            bold_t = bold_t[bold_t > self.t_cut]
+            bold_t = np.linspace(0, t_end - dt * bold_decimate, len(bold_d))
+            bold_d = bold_d[bold_t > t_cut, ...]
+            bold_t = bold_t[bold_t > t_cut]
             bold_t = bold_t * 10.0
         avg_r = avg_r / cc
 
         if self.RECORD_RV:
             rv_t = np.asarray(rv_t).astype("f")
-            rv_d = rv_d[rv_t > self.t_cut, ...]
-            rv_t = rv_t[rv_t > self.t_cut] * 10.0
+            rv_d = rv_d[rv_t > t_cut, ...]
+            rv_t = rv_t[rv_t > t_cut] * 10.0
 
         return {
             "rv_t": rv_t,

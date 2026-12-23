@@ -168,7 +168,8 @@ def is_seq(x):
         True if x is a sequence
 
     '''
-    return hasattr(x, '__iter__')
+    # 0-d arrays define __iter__ but cannot be iterated
+    return hasattr(x, '__iter__') and getattr(x, 'ndim', 1) != 0
 
 # def is_seq(x):
 #     """Check if x is a sequence (list, tuple, array) but not a string"""
@@ -210,7 +211,7 @@ def prepare_vec(x, ns, engine, dtype="float"):
                 raise ValueError(f"Unsupported dtype: {dtype}")
         x = xp.array(x, dtype=dtype)
     else:
-        x = np.array(x)
+        x = np.array(tohost(x))
         if x.ndim == 1:
             x = repmat_vec(x, ns, engine)
         elif x.ndim == 2:
