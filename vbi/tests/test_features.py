@@ -3,6 +3,7 @@ import unittest
 import numpy as np
 import pytest
 from vbi.feature_extraction.features import (abs_energy, average_power, auc, auc_lim, calc_var, calc_std, calc_mean, calc_centroid, calc_kurtosis, calc_skewness, calc_max, calc_min, calc_median, calc_envelope, mean_abs_dev, median_abs_dev, rms, interq_range, zero_crossing, coactivation_degree)
+from vbi.feature_extraction.features_utils import spectral_centroid, spectral_spread
 from parameterized import parameterized
 
 
@@ -437,6 +438,16 @@ class TestCoactivationDegree(unittest.TestCase):
         ts = np.array([[1, -1, 1, -1], [1, -1, 1, -1], [-1, 1, -1, 1]])
         values = coactivation_degree(ts, modality="cor")
         np.testing.assert_allclose(values, [[1] * 4, [1] * 4, [-1] * 4])
+
+
+@pytest.mark.short
+@pytest.mark.fast
+class TestSpectralPerRegion(unittest.TestCase):
+    def test_centroid_and_spread(self):
+        f = np.arange(5.0)
+        fmag = np.array([[0, 1, 0, 0, 0], [0, 0, 1, 1, 0], [0, 0, 0, 0, 0]], dtype=float)
+        np.testing.assert_allclose(spectral_centroid(f, fmag)[0], [1.0, 2.5, 0.0])
+        np.testing.assert_allclose(spectral_spread(f, fmag)[0], [0.0, 0.5, 0.0])
 
 
 @pytest.mark.short

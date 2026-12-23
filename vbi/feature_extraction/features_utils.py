@@ -1323,7 +1323,7 @@ def spectral_centroid(f, fmag):
             return np.sum(f * fmag) / np.sum(fmag)
 
     # use map to apply one_d to each row of fmag
-    values = np.array(list(map(one_d, f, fmag)))
+    values = np.array(list(map(one_d, np.broadcast_to(f, np.shape(fmag)), fmag)))
     labels = [f"spectral_centroid_{i}" for i in range(len(values))]
     return values, labels
 
