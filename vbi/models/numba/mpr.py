@@ -225,7 +225,9 @@ def integrate(P, B):
     k3 = 1 - B.epsilon
     vo = B.vo
 
-    nt = int(P.t_end / P.dt)
+    t_end = P.t_end / 10
+    t_cut = P.t_cut / 10
+    nt = int(t_end / P.dt)
     rv_current = P.initial_state
     RECORD_RV = P.RECORD_RV
     RECORD_BOLD = P.RECORD_BOLD
@@ -280,14 +282,14 @@ def integrate(P, B):
                     qq[i // bold_decimate] = q[1]
                     
         if RECORD_RV:
-            rv_d = rv_d[rv_t >= P.t_cut, :]
-            rv_t = rv_t[rv_t >= P.t_cut]
+            rv_d = rv_d[rv_t >= t_cut, :]
+            rv_t = rv_t[rv_t >= t_cut]
 
         if RECORD_BOLD:
             bold_d = vo * (k1 * (1 - qq) + k2 * (1 - qq / vv) + k3 * (1 - vv))
-            bold_t = np.linspace(0, P.t_end - dt * bold_decimate, len(bold_d))
-            bold_d = bold_d[bold_t >= P.t_cut, :]
-            bold_t = bold_t[bold_t >= P.t_cut]
+            bold_t = np.linspace(0, t_end - dt * bold_decimate, len(bold_d))
+            bold_d = bold_d[bold_t >= t_cut, :]
+            bold_t = bold_t[bold_t >= t_cut]
 
         return rv_t, rv_d, bold_t, bold_d
 
@@ -647,8 +649,6 @@ class MPR_sde(BaseNumbaModel):
         assert len(self.P.initial_state) == 2 * self.P.weights.shape[0]
         assert self.P.t_cut < self.P.t_end, "t_cut must be less than t_end"
         self.P.eta = check_vec_size(self.P.eta, self.P.nn)
-        self.P.t_end /= 10
-        self.P.t_cut /= 10
 
     def run(self, par={}, x0=None, verbose=True):
         """
