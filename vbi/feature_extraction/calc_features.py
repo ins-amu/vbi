@@ -71,6 +71,9 @@ def calc_features(
     if "features_path" in domain:
         domain.remove("features_path")
 
+    if preprocess is not None:
+        ts = preprocess(ts, **preprocess_args)
+
     for _type in domain:
         domain_feats = cfg[_type]
         for fe in domain_feats:
@@ -89,8 +92,6 @@ def calc_features(
                 if "fs" in params.keys():
                     params["fs"] = fs
 
-                if preprocess is not None:
-                    ts = preprocess(ts, **preprocess_args)
                 val, lab = eval(func)(ts, **params)
 
                 if isinstance(val, (np.ndarray, list)):

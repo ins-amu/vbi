@@ -2,6 +2,8 @@
 import unittest
 import numpy as np
 import pytest
+from vbi.feature_extraction.calc_features import calc_features
+from vbi.feature_extraction.features_settings import get_features_by_domain, get_features_by_given_names
 from vbi.feature_extraction.features import (abs_energy, average_power, auc, auc_lim, calc_var, calc_std, calc_mean, calc_centroid, calc_kurtosis, calc_skewness, calc_max, calc_min, calc_median, calc_envelope, mean_abs_dev, median_abs_dev, rms, interq_range, zero_crossing, coactivation_degree)
 from parameterized import parameterized
 
@@ -382,6 +384,20 @@ class TestZeroCrossing(unittest.TestCase):
             else:
                 np.testing.assert_allclose(values[i], expected_values[i])
         self.assertEqual(labels, expected_labels)
+
+
+@pytest.mark.short
+@pytest.mark.fast
+class TestPreprocess(unittest.TestCase):
+
+    def test_applied_once_per_trial(self):
+        cfg = get_features_by_given_names(
+            get_features_by_domain("statistical"), ["calc_mean", "calc_std", "calc_max"]
+        )
+        ts = np.array([[1.0, 2.0, 3.0, 4.0]])
+        values, _, _ = calc_features(ts, 1.0, cfg, preprocess=lambda x: x / 2)
+        expected, _, _ = calc_features(ts / 2, 1.0, cfg)
+        np.testing.assert_allclose(values, expected)
 
 
 @pytest.mark.short
