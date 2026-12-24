@@ -689,6 +689,8 @@ class MPR_sde(BaseNumbaModel):
             self.check_parameters(par)
             for key in par.keys():
                 setattr(self.P, key, par[key])
+            if "dt" in par or "noise_amp" in par:
+                self.P.update_sigma()
 
         self.check_input()
 
@@ -806,9 +808,12 @@ class ParMPR:
         self.weights = weights
         self.RECORD_RV = RECORD_RV
         self.RECORD_BOLD = RECORD_BOLD
-        self.sigma_r = np.sqrt(dt) * np.sqrt(2 * noise_amp)
-        self.sigma_v = np.sqrt(dt) * np.sqrt(4 * noise_amp)
+        self.update_sigma()
         self.tr = tr
+
+    def update_sigma(self):
+        self.sigma_r = np.sqrt(self.dt) * np.sqrt(2 * self.noise_amp)
+        self.sigma_v = np.sqrt(self.dt) * np.sqrt(4 * self.noise_amp)
 
 
 bold_spec = [
