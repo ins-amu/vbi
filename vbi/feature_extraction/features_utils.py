@@ -230,8 +230,7 @@ def remove_strong_artefacts(ts, threshold=3.0):
     >>> clean_ts = remove_strong_artefacts(ts, threshold=2.0)
     """
 
-    if isinstance(ts, (list, tuple)):
-        ts = np.array(ts)
+    ts = np.array(ts, dtype=float)  # a copy, the caller's array is not changed
 
     if ts.ndim == 1:
         ts = ts.reshape(1, -1)
