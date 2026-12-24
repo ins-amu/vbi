@@ -141,7 +141,7 @@ def get_features_by_given_names(cfg, names=None):
     return cfg
 
 
-def get_features_by_tag(tag=None, json_path=None):  #! TODO: not tested
+def get_features_by_tag(tag=None, json_path=None):
     """
     Create a dictionary of features in given tag.
 
@@ -164,18 +164,15 @@ def get_features_by_tag(tag=None, json_path=None):  #! TODO: not tested
     Raises
     ------
     SystemExit
-        If tag is not one of the valid options: "audio", "eeg", "ecg", or None.
+        If tag is not one of the valid options: "fmri", "audio", "eeg", "ecg", or None.
     """
 
-    available_tags = ["fmri", "audio", "eeg", "ecg", None]
-
-    if path is None:
-        path = vbi.__path__[0] + "/feature_extraction/features.json"
-
-        if tag not in ["audio", "eeg", "ecg", None]:
-            raise SystemExit(
-                "Tag not valid. Please choose between: audio, eeg, ecg or None"
-            )
+    if tag not in ["fmri", "audio", "eeg", "ecg", None]:
+        raise SystemExit(
+            "Tag not valid. Please choose between: fmri, audio, eeg, ecg or None"
+        )
+    if json_path is None:
+        json_path = vbi.__path__[0] + "/feature_extraction/features.json"
     features_tag = {}
     dict_features = load_json(json_path)
     if tag is None:
