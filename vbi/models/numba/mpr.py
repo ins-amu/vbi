@@ -228,7 +228,7 @@ def integrate(P, B):
     t_end = P.t_end / 10
     t_cut = P.t_cut / 10
     nt = int(t_end / P.dt)
-    rv_current = P.initial_state
+    rv_current = P.initial_state.copy()
     RECORD_RV = P.RECORD_RV
     RECORD_BOLD = P.RECORD_BOLD
 
@@ -678,13 +678,10 @@ class MPR_sde(BaseNumbaModel):
               simulated BOLD signals for each brain region
         """
 
-        if x0 is None:
-            self.seed = self.P.seed if self.P.seed > 0 else None
-            self.set_initial_state()
-            self.P.initial_state = self.initial_state
-        else:
-            self.P.initial_state = x0
-            # self.P.nn = len(x0) // 2 # is it necessary?
+        seed = par.get("seed", self.P.seed)
+        self.seed = seed if seed > 0 else None
+        self.set_initial_state()  # also seeds the noise, so call it when x0 is given too
+        self.P.initial_state = self.initial_state if x0 is None else x0
         if par:
             self.check_parameters(par)
             for key in par.keys():
