@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 
 from vbi.feature_extraction import features as F
+from vbi.feature_extraction.features_utils import wavelet
 
 
 @pytest.fixture
@@ -56,6 +57,23 @@ def test_spectrum_moments_avg(ts):
 
 
 WAVELET_FEATURES = ["wavelet_abs_mean", "wavelet_std", "wavelet_energy"]
+
+
+def test_wavelet_matches_old_scipy():
+    # reference: scipy.signal.cwt(x, scipy.signal.ricker, [1, 3]) in SciPy 1.14.1
+    x = np.array([0.0, 1.0, 3.0, 2.0, -1.0, 0.0, 4.0, 1.0])
+    expected = [
+        [-0.994857, -0.860649, 1.792352, 2.784917, -1.503532, -3.507507, 1.832072, 3.02767],
+        [0.472682, 1.782228, 2.475247, 2.034393, 1.923477, 1.849402, 1.86207, 2.109388],
+    ]
+    np.testing.assert_allclose(wavelet(x, widths=[1, 3]), expected, atol=1e-6)
+
+
+@pytest.mark.parametrize("name", WAVELET_FEATURES)
+def test_wavelet_defaults(ts, name):
+    values, labels = getattr(F, name)(ts)
+    assert len(values) == len(labels) == 4 * 9
+    assert np.isfinite(values).all()
 
 
 @pytest.mark.parametrize("name", WAVELET_FEATURES)
