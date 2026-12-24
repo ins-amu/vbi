@@ -857,7 +857,8 @@ class MAFEstimator(ConditionalDensityEstimator):
     # ---------- public API ----------
     def log_prob(self, features: anp.ndarray, params: anp.ndarray) -> anp.ndarray:
         super().log_prob(features, params)
-        return self._get_log_prob(self.weights, features, params)
+        # params are z-scored inside, so go back to the density in the original units
+        return self._get_log_prob(self.weights, features, params) - anp.sum(anp.log(self.theta_std))
 
     def sample(
         self, features: anp.ndarray, n_samples: int, rng: anp.random.RandomState
