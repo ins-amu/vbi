@@ -80,13 +80,12 @@ class KM_sde(BaseCupyModel):
         if self.seed is not None:
             self.xp.random.seed(self.seed)
 
-        if self.initial_state is None:
-            self.INITIAL_STATE_SET = False
+        self.INITIAL_STATE_SET = self.initial_state is not None
 
     def set_initial_state(self):
         self.INITIAL_STATE_SET = True
         self.initial_state = set_initial_state(
-            self.nn, self.ns, self.xp, self.seed, self.same_initial_state)
+            self.nn, self.ns, self.engine, self.seed, self.same_initial_state)
 
     def __str__(self) -> str:
         return self._format_parameters_table("Kuramoto (CuPy)")
@@ -155,15 +154,14 @@ class KM_sde(BaseCupyModel):
         assert (self.omega is not None), "omega must be provided"
 
         self.G = self.xp.array(self.G)
-        self.weights = self.xp.array(self.weights).T #! Directed network
-        self.weights = self.weights.reshape(self.weights.shape+(1,))
-        self.weights = move_data(self.weights, self.engine)
+        weights = self.xp.array(self.weights).T #! Directed network
+        self._weights = move_data(weights.reshape(weights.shape+(1,)), self.engine)
 
         if self.omega.ndim == 1:
             self.omega = repmat_vec(self.omega, self.ns, self.engine)
 
     def f_sys(self, x, t):
-        return self.omega + self.G * self.xp.sum(self.weights * self.xp.sin(x - x[:, None]), axis=1)
+        return self.omega + self.G * self.xp.sum(self._weights * self.xp.sin(x - x[:, None]), axis=1)
 
     def euler(self, x, t):
         ''' Euler's method integration'''
@@ -235,7 +233,7 @@ class KM_sde(BaseCupyModel):
         if x0 is not None:
             self.initial_state = x0
             self.INITIAL_STATE_SET = True
-        else:
+        elif not self.INITIAL_STATE_SET:
             self.set_initial_state()
             if verbose:
                 print("Initial state set randomly.")
@@ -243,7 +241,7 @@ class KM_sde(BaseCupyModel):
         # for key in par.keys():
         #     setattr(self, key, par[key]['value'])
         self.prepare_input()
-        t = self.xp.arange(self.t_initial, self.t_end, self.dt)
+        t = self.xp.arange(self.t_start, self.t_end, self.dt)
         data = self.integrate(t, verbose=verbose)
 
         data['t'] = data['t'].get() if self.engine == "gpu" else data['t']
