@@ -49,8 +49,7 @@ class MPR_sde(BaseModel):
         if self.seed is not None:
             np.random.seed(self.seed)
 
-        if self.initial_state is None:
-            self.INITIAL_STATE_SET = False
+        self.INITIAL_STATE_SET = self.initial_state is not None
 
         self.BP = BoldParams(parbold)
 
@@ -178,7 +177,7 @@ class MPR_sde(BaseModel):
                 if verbose:
                     print("initial state set by default")
         else:
-            assert len(x0) == self.num_nodes * 2
+            assert len(x0) == len(self.weights) * 2
             self.initial_state = x0
             self.INITIAL_STATE_SET = True
 

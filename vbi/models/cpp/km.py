@@ -55,8 +55,7 @@ class KM_sde(BaseModel):
 
         self.num_nodes = len(self.omega)
 
-        if self.initial_state is None:
-            self.INITIAL_STATE_SET = False
+        self.INITIAL_STATE_SET = self.initial_state is not None
 
     def set_initial_state(self):
         self.INITIAL_STATE_SET = True
@@ -173,7 +172,7 @@ class KM_sde(BaseModel):
             if key not in self.valid_parameters:
                 raise ValueError(f"Invalid parameter {key:s} provided.")
             else:
-                setattr(self, key, par[key]['value'])
+                setattr(self, key, par[key])
         self.prepare_input()
 
         obj = _KM_sde(self.dt,
