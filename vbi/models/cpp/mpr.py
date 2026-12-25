@@ -293,20 +293,21 @@ class BoldParams:
         }
 
     def get_params(self):
-        bp = _BoldParams()
-        bp.kappa = self.kappa
-        bp.gamma = self.gamma
-        bp.tau = self.tau
-        bp.alpha = self.alpha
-        bp.epsilon = self.epsilon
-        bp.Eo = self.Eo
-        bp.TE = self.TE
-        bp.vo = self.vo
-        bp.r0 = self.r0
-        bp.theta0 = self.theta0
-        bp.rtol = self.rtol
-        bp.atol = self.atol
-        return bp
+        # The constructor also computes K1, K2, K3 and 1/alpha from these values
+        return _BoldParams(
+            self.kappa,
+            self.gamma,
+            self.tau,
+            self.alpha,
+            self.epsilon,
+            self.Eo,
+            self.TE,
+            self.vo,
+            self.r0,
+            self.theta0,
+            self.rtol,
+            self.atol,
+        )
 
 
 def check_sequence(x: Union[int, float, np.ndarray], n: int):
