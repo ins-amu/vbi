@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Output changes
 These fixes change feature values. Extract the affected features again and retrain models trained on them; do not use a previously trained posterior with newly extracted features.
 
+- `JR_sde` (Numba and CuPy): affected when `G` is not zero. The coupling was the sigmoid of the weighted sum of potentials instead of the weighted sum of firing rates, as documented and as in the C++ model. Simulate again and retrain posteriors that used these models.
 - `calc_entropy_bin`: affected for every input, including the default settings. It used the whole array instead of each region, so all regions got the same value (`inf` for one region, always 0 for two regions). (#87)
 - `calc_envelope`: amplitude statistics were repeated and did not match their labels, including with the default settings. (#80)
 - `calc_skewness`: affected only with `indices`, which were ignored. (#87)

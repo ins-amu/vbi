@@ -323,7 +323,7 @@ class JR_sde(BaseCupyModel):
         zp = x0[5 * nn : 6 * nn, :]
 
         dx = _xp.zeros((6 * nn, ns))
-        couplings = S(SC.dot(y - z))
+        couplings = SC.dot(S(y - z))
 
         dx[0:nn, :] = xp
         dx[nn : 2 * nn, :] = yp
