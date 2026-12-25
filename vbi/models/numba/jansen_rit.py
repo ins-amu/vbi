@@ -245,8 +245,8 @@ def f_jr(x, t, P):
     aa = P.a * P.a
     bb = P.b * P.b
 
-    # Coupling term: weights @ (y - z)
-    couplings = S_sigmoid(P.weights.dot(y0 - z0), P.vmax, P.r, P.v0)
+    # Coupling term: weighted sum of the firing rates, weights @ S(y - z)
+    couplings = P.weights.dot(S_sigmoid(y0 - z0, P.vmax, P.r, P.v0))
 
     # Allocate derivative
     dxdt = np.zeros_like(x)
