@@ -316,14 +316,15 @@ public:
      */
     void heun_step(dim1 &y, const double dt)
     {
-        dim1 dydt(2 * N);
+        dim1 k1(2 * N);
+        dim1 k2(2 * N);
         dim1 tmp(2 * N);
-        rhs(y, dydt, dt);
+        rhs(y, k1, dt);
         for (size_t i = 0; i < 2 * static_cast<size_t>(N); ++i)
-            tmp[i] = y[i] + dt * dydt[i];
-        rhs(tmp, dydt, dt);
+            tmp[i] = y[i] + dt * k1[i];
+        rhs(tmp, k2, dt);
         for (size_t i = 0; i < 2 * static_cast<size_t>(N); ++i)
-            y[i] += 0.5 * dt * (dydt[i] + dydt[i]);
+            y[i] += 0.5 * dt * (k1[i] + k2[i]);
     }
 
     /**
