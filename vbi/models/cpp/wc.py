@@ -234,7 +234,7 @@ class WC_ode(BaseModel):
         for key in par.keys():
             if key not in self.valid_params:
                 raise ValueError(f"Invalid parameter: {key}")
-            setattr(self, key, par[key]["value"])
+            setattr(self, key, par[key])
 
         self.prepare_input()
 
@@ -259,8 +259,8 @@ class WC_ode(BaseModel):
             self.b_i,
             self.c_e,
             self.c_i,
-            self.theta_e,
             self.theta_i,
+            self.theta_e,
             self.r_e,
             self.r_i,
             self.k_e,
