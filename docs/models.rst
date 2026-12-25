@@ -561,7 +561,7 @@ The nominal parameter values and the prior range for the target parameters are s
      - 
    * - :math:`a_{inh}`
      - Inhibitory population gain parameter
-     - 0.615 nC\ :sup:`-1`
+     - 615 nC\ :sup:`-1`
      - 
    * - :math:`b_{exc}`
      - Excitatory population threshold parameter

@@ -16,6 +16,7 @@ These fixes change feature values. Extract the affected features again and retra
 - `fc_sum`: affected only with several `masks`; each mask was applied on top of the previous ones. (#87)
 - `kop`: affected only with `indices`, which were applied twice. This usually raised an error; repeated indices could give a wrong value. (#87)
 - `coactivation_degree`: affected only with `modality="cor"`; the global signal was averaged over time instead of regions. (#83)
+- `WW_sde` (Numba and CuPy): affected with the default settings. The local input to the inhibitory population used `S_inh` instead of `S_exc`, and the default `a_inh` was 0.615 instead of 615 nC⁻¹, so inhibition was almost silent. An isolated node now settles at `S_exc` = 0.165 instead of 0.722. Simulate again and retrain posteriors that used this model.
 
 ### Fixed
 - `calc_entropy_bin` no longer raises an error with `prob="kde"` or `prob="gauss"`. (#87)

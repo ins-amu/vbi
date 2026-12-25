@@ -60,7 +60,7 @@ class WW_sde(BaseCupyModel):
           - 310
         * - `a_inh`
           - Inhibitory population gain parameter for firing rate transfer function (nC^-1).
-          - 0.615
+          - 615.0
         * - `b_exc`
           - Excitatory population threshold parameter for firing rate transfer function (Hz).
           - 125
@@ -257,7 +257,7 @@ class WW_sde(BaseCupyModel):
         par = {
             # Excitatory parameters
             "a_exc": 310,  # n/C
-            "a_inh": 0.615,  # nC^-1
+            "a_inh": 615.0,  # nC^-1
             "b_exc": 125,  # Hz
             "b_inh": 177,  # Hz
             "d_exc": 0.16,  # s
@@ -349,7 +349,7 @@ class WW_sde(BaseCupyModel):
 
         current_inh = (
             self.W_inh * self.ext_current
-            + self.J_NMDA * S_inh
+            + self.J_NMDA * S_exc
             - S_inh
             + self.G_inh * self.J_NMDA * network_inh_exc
         )
