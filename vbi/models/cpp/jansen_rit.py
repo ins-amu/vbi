@@ -104,8 +104,7 @@ class JR_sde(BaseModel):
 
         self.N = self.num_nodes = np.asarray(self.weights).shape[0]
 
-        if self.initial_state is None:
-            self.INITIAL_STATE_SET = False
+        self.INITIAL_STATE_SET = self.initial_state is not None
 
         self.noise_seed = 1 if self.noise_seed else 0
         os.makedirs(join(self.output), exist_ok=True)
@@ -348,8 +347,7 @@ class JR_sdde(BaseModel):
         self.C3 = check_sequence(self.C3, self.N)
         self.sti_amplitude = check_sequence(self.sti_amplitude, self.N)
 
-        if self.initial_state is None:
-            self.INITIAL_STATE_SET = False
+        self.INITIAL_STATE_SET = self.initial_state is not None
         os.makedirs(join(self.output), exist_ok=True)
 
     # -------------------------------------------------------------------------
