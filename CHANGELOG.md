@@ -13,6 +13,7 @@ These fixes change feature values. Extract the affected features again and retra
 - `calc_entropy_bin`: affected for every input, including the default settings. It used the whole array instead of each region, so all regions got the same value (`inf` for one region, always 0 for two regions). (#87)
 - `calc_envelope`: amplitude statistics were repeated and did not match their labels, including with the default settings. (#80)
 - `calc_skewness`: affected only with `indices`, which were ignored. (#87)
+- `RWW_sde` (PyTorch): affected when `run` is called with `n_dup` greater than 1 and several parameter sets. Duplicates of one set received the same noise, so some or all of them were identical. Simulate again if you averaged over duplicates.
 - `fc_sum`: affected only with several `masks`; each mask was applied on top of the previous ones. (#87)
 - `kop`: affected only with `indices`, which were applied twice. This usually raised an error; repeated indices could give a wrong value. (#87)
 - `coactivation_degree`: affected only with `modality="cor"`; the global signal was averaged over time instead of regions. (#83)
