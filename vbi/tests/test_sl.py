@@ -620,6 +620,68 @@ class TestStuartLandauCoupling(unittest.TestCase):
         self.assertEqual(X.shape[1], 3, "Should have 3 nodes")
 
 
+class TestStuartLandauCoupledAccuracy(unittest.TestCase):
+    """Tests for the accuracy of the integration when nodes are coupled."""
+
+    def test_synchronous_nodes_keep_their_frequency(self):
+        """Identical synchronous nodes do not act on each other: they stay at 40 Hz."""
+        a = 0.1
+        for G in [0.6, 5.0]:
+            with self.subTest(G=G):
+                model = SL_sde({
+                    "weights": np.array([[0.0, 1.0], [1.0, 0.0]]),
+                    "a": a,
+                    "omega": 2.0 * np.pi * 0.040,
+                    "G": G,
+                    "sigma": 0.0,
+                    "dt": 0.1,
+                    "t_end": 200.0,
+                })
+                X = model.run(x0=np.full(2, np.sqrt(a)))["X"][:, 0]
+                phase = np.unwrap(np.angle(X))
+                frequency = (phase[-1] - phase[0]) / (2 * np.pi * 0.1 * (len(X) - 1))
+                self.assertAlmostEqual(1000.0 * frequency, 40.0, delta=0.05)
+
+    def test_second_order_convergence(self):
+        """Halving dt divides the error of Heun's method by about four."""
+        weights = np.array([
+            [0.0, 0.5, 0.2],
+            [0.3, 0.0, 0.4],
+            [0.1, 0.6, 0.0],
+        ])
+        # Delays of 1 to 3 ms, multiples of every dt used here
+        distances = np.array([
+            [0.0, 5.0, 10.0],
+            [5.0, 0.0, 15.0],
+            [10.0, 15.0, 0.0],
+        ])
+        x0 = np.array([0.3 + 0.1j, -0.2 + 0.3j, 0.1 - 0.3j])
+
+        def final_state(dt, tr_len):
+            model = SL_sde({
+                "weights": weights,
+                "a": 0.2,
+                "G": 1.0,
+                "sigma": 0.0,
+                "dt": dt,
+                "t_end": 16.0,
+                "tr_len": tr_len,
+                "speed": 5.0,
+            })
+            return model.run(x0=x0)["X"][-1]
+
+        mixed = np.where(distances == 15.0, 0.0, distances)
+        cases = {"no delay": 0.0 * distances, "delays": distances, "mixed": mixed}
+        for name, tr_len in cases.items():
+            with self.subTest(name):
+                coarse, medium, fine = [
+                    final_state(dt, tr_len) for dt in (1 / 8, 1 / 16, 1 / 32)
+                ]
+                ratio = np.abs(coarse - medium).max() / np.abs(medium - fine).max()
+                self.assertGreater(ratio, 3.5)
+                self.assertLess(ratio, 4.7)
+
+
 class TestStuartLandauParameters(unittest.TestCase):
     """Tests for parameter handling and validation."""
 

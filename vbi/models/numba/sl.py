@@ -157,16 +157,22 @@ def f_sl(Z, delays_state, W, a, omega, G):
 # Heun SDE integrator for complex variables
 # --------------------------------
 @njit
-def heun_sde_sl(Z, delays_state, W, P):
+def heun_sde_sl(Z, state_history, delays, W, P):
     """
     Heun method for the stochastic Stuart-Landau model with delays.
+    
+    The first stage reads the delayed states at time t and the second stage
+    reads them at time t + dt. A connection without delay uses the predicted
+    state in the second stage.
     
     Parameters
     ----------
     Z : complex array
         Current state (nn,)
-    delays_state : complex array
-        Delayed states (nn, nn)
+    state_history : complex array
+        Past states (nn, maxdelay + 1), the last column is the current state
+    delays : int array
+        Delays in time steps (nn, nn)
     W : float array
         Weights (nn, nn)
     P : ParSL
@@ -185,13 +191,27 @@ def heun_sde_sl(Z, delays_state, W, P):
     dW_imag = P.sigma * np.sqrt(dt) * np.random.randn(nn)
     dW = dW_real + 1j * dW_imag
     
+    # Delayed states at time t
+    delays_state = np.zeros((nn, nn), dtype=np.complex128)
+    for i in range(nn):
+        for j in range(nn):
+            delays_state[i, j] = state_history[j, -(delays[i, j] + 1)]
+    
     # First stage
     k1 = f_sl(Z, delays_state, W, P.a, P.omega, P.G)
     
     # Prediction
     Z_pred = Z + dt * k1 + dW
     
-    # Delayed states stay the same for the prediction step
+    # Delayed states at time t + dt
+    for i in range(nn):
+        for j in range(nn):
+            if delays[i, j] == 0:
+                delays_state[i, j] = Z_pred[j]
+            else:
+                delays_state[i, j] = state_history[j, -delays[i, j]]
+    
+    # Second stage
     k2 = f_sl(Z_pred, delays_state, W, P.a, P.omega, P.G)
     
     # Corrector
@@ -531,15 +551,8 @@ class SL_sde(BaseNumbaModel):
         for it in range(nt):
             t_curr = it * self.P.dt
             
-            # Get delayed states for all connections
-            delays_state = np.zeros((self.P.nn, self.P.nn), dtype=np.complex128)
-            for i in range(self.P.nn):
-                for j in range(self.P.nn):
-                    delay_idx = min(delays[i, j], maxdelay)
-                    delays_state[i, j] = state_history[j, -(delay_idx + 1)]
-            
             # Integration step
-            Z = heun_sde_sl(Z, delays_state, self.P.weights, self.P)
+            Z = heun_sde_sl(Z, state_history, delays, self.P.weights, self.P)
             
             # Update state history
             state_history[:, :-1] = state_history[:, 1:]
