@@ -1,7 +1,5 @@
 """VBI test suite runner — collects and executes all short and long tests."""
 import os
-import unittest
-import importlib
 import argparse
 import sys
 
@@ -9,24 +7,17 @@ import sys
 def run_tests(category=None):
     """
     Run tests with optional category filtering.
-    
+
+    The tests run with pytest in a separate process, so tests that need a
+    missing optional package are skipped.
+
     Args:
         category (str): Test category to run ('short', 'long', 'fast', 'slow', or None for all)
+
+    Returns:
+        int: The pytest exit code, 0 if no test failed.
     """
-    test_directory = os.path.dirname(__file__)
-    test_modules = [file[:-3] for file in os.listdir(test_directory) 
-                    if file.startswith("test_") and file.endswith(".py")]
-    test_modules = [module for module in test_modules if module != "test_suite"]
-
-    suite = unittest.TestSuite()
-    for module_name in test_modules:
-        module = importlib.import_module(f".{module_name}", package=__package__)
-        tests = unittest.TestLoader().loadTestsFromModule(module)
-        suite.addTests(tests)
-
-    runner = unittest.TextTestRunner(verbosity=2)
-    result = runner.run(suite)
-    return result
+    return run_with_pytest(category)
 
 
 def run_with_pytest(category=None):
@@ -76,20 +67,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--use-pytest", 
         action="store_true",
-        help="Use pytest instead of unittest (recommended for category filtering)"
+        help="Kept for compatibility: the tests always run with pytest"
     )
     
     args = parser.parse_args()
     
     category = None if args.category == "all" else args.category
     
-    if args.use_pytest or category:
-        # Use pytest for category filtering
-        if not args.use_pytest and category:
-            print("Note: Using pytest for category filtering. Add --use-pytest to suppress this message.")
-        exit_code = run_with_pytest(category)
-        sys.exit(exit_code)
-    else:
-        # Use unittest runner
-        result = run_tests(category)
-        sys.exit(0 if result.wasSuccessful() else 1)
+    sys.exit(run_tests(category))
