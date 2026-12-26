@@ -3,6 +3,7 @@ import subprocess
 import sys
 from setuptools import setup, Extension, find_packages
 from setuptools.command.build_ext import build_ext
+from setuptools.command.build_py import build_py
 
 
 def get_version():
@@ -40,6 +41,14 @@ class CustomBuildExtCommand(build_ext):
                 f"{SRC_DIR}/{model}.i",
             ])
 
+        super().run()
+
+
+class CustomBuildPyCommand(build_py):
+    """Run build_ext first, so that the Python files written by SWIG are packaged."""
+
+    def run(self):
+        self.run_command("build_ext")
         super().run()
 
 
@@ -90,5 +99,5 @@ setup(
         "vbi.feature_extraction": ["*.json", "*.jar"],
     },
     ext_modules=extensions,
-    cmdclass={"build_ext": CustomBuildExtCommand},
+    cmdclass={"build_py": CustomBuildPyCommand, "build_ext": CustomBuildExtCommand},
 )

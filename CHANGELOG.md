@@ -24,6 +24,7 @@ These fixes change feature values. Extract the affected features again and retra
 - `spectrum_moments` and the `wavelet_*` functions return NaN on invalid input instead of raising `TypeError`. (#87)
 - Numba, C++ and CuPy MPR models can be run repeatedly without changing `t_end` and `t_cut`. (#86, #88)
 - The inference wrapper supports sbi 0.28 and trains with SNRE. (#84, #89)
+- C++ models can be imported after a regular (non-editable) installation from source. The Python files written by SWIG were missing.
 - C++ extensions are skipped on Windows. (#85)
 - C++ extensions build with Homebrew `libomp` on macOS.
 
