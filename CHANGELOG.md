@@ -26,6 +26,7 @@ These fixes change feature values. Extract the affected features again and retra
 - The inference wrapper supports sbi 0.28 and trains with SNRE. (#84, #89)
 - C++ extensions are skipped on Windows. (#85)
 - C++ extensions build with Homebrew `libomp` on macOS.
+- C++ models no longer repeat the same noise in forked worker processes, such as those of `multiprocessing.Pool` on Linux, when a simulation was already run in the parent process.
 
 ### Changed
 - The inference extras require `sbi>=0.23.1`.
