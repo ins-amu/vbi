@@ -152,7 +152,7 @@ class WW_sde(BaseCupyModel):
           - Output directory for results.
           - "output"
         * - `initial_state`
-          - Initial state of the system of shape (2*`num_nodes`, `num_sim`).
+          - Initial state of the system of shape (2*`num_nodes`, `num_sim`), or (2*`num_nodes`,) to use the same state in all simulations. If None, it is drawn at random.
           - None
         * - `same_initial_state`
           - If True, all simulations have the same initial state.
@@ -242,6 +242,11 @@ class WW_sde(BaseCupyModel):
         }
 
     def set_initial_state(self):
+        if self.initial_state is not None:
+            if self.seed is not None:
+                np.random.seed(self.seed)  # as for a random initial state
+            return prepare_vec(self.initial_state, self.num_sim, self.engine, self.dtype)
+
         return set_initial_state(
             self.nn,
             self.num_sim,
@@ -394,13 +399,22 @@ class WW_sde(BaseCupyModel):
         return self.Bold.do_bold_step(r_in, s, f, ftilde, vtilde, qtilde, v, q, dt, P)
 
     def run(self, x0=None, tspan: np.ndarray = None, verbose=True):
-        """Run the Wong-Wang model simulation."""
+        """
+        Run the Wong-Wang model simulation.
+
+        Parameters
+        ----------
+        x0 : array, optional
+            Initial state, used instead of `initial_state`. Shape
+            (2*num_nodes, num_sim), or (2*num_nodes,) to use the same state
+            in all simulations.
+        """
 
         self.prepare_input()
         if x0 is None:
             x0 = copy(self.set_initial_state())
         else:
-            x0 = copy(self.x0)
+            x0 = prepare_vec(x0, self.num_sim, self.engine, self.dtype)
 
         if tspan is None:
             t = np.arange(0.0, self.t_end, self.dt)

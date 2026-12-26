@@ -16,6 +16,7 @@ These fixes change feature values. Extract the affected features again and retra
 - `fc_sum`: affected only with several `masks`; each mask was applied on top of the previous ones. (#87)
 - `kop`: affected only with `indices`, which were applied twice. This usually raised an error; repeated indices could give a wrong value. (#87)
 - `coactivation_degree`: affected only with `modality="cor"`; the global signal was averaged over time instead of regions. (#83)
+- CuPy `WW_sde` and `WC_sde`: affected only with `initial_state`, which was ignored and replaced by a random state. For `WW_sde`, `run(x0=...)` raised an error and now works.
 
 ### Fixed
 - `calc_entropy_bin` no longer raises an error with `prob="kde"` or `prob="gauss"`. (#87)
