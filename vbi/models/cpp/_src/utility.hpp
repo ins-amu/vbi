@@ -35,6 +35,7 @@
         #define S_IFDIR _S_IFDIR
     #endif
 #else
+    #include <pthread.h>
     #include <sys/stat.h>
     #include <unistd.h>
     #include <sys/time.h>
@@ -371,7 +372,9 @@ double get_wall_time()
  *
  * When @p fix_seed is true the generator is seeded with the constant 2,
  * ensuring reproducible noise realisations across calls.  When false, a
- * fresh seed from std::random_device is used instead.
+ * fresh seed from std::random_device is used instead.  A forked process
+ * (e.g. a multiprocessing.Pool worker) starts with a copy of the parent's
+ * generator state, so the random generator is seeded again after a fork.
  *
  * @param fix_seed  true → reproducible seed; false → random seed.
  * @return          Reference to a static std::mt19937 instance.
@@ -386,6 +389,17 @@ std::mt19937 &rng(const bool fix_seed)
     else
     {
         static std::mt19937 instance{std::random_device{}()};
+#ifndef _WIN32
+        static bool forked = false;
+        static const int registered =
+            pthread_atfork(nullptr, nullptr, [] { forked = true; });
+        (void)registered;
+        if (forked)
+        {
+            instance.seed(std::random_device{}());
+            forked = false;
+        }
+#endif
         return instance;
     }
 }
