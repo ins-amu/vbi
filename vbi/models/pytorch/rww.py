@@ -466,9 +466,11 @@ class RWW_sde:
         """
         sp = self.sim_params
         
-        # Generate noise for this step
+        # Generate noise for this step. The columns are ordered set by set
+        # (set0_dup0, set0_dup1, ..., set1_dup0, ...): the duplicates of a set
+        # get different noise, and all sets share the same n_dup noise samples.
         noise_raw = math.sqrt(sp.dt) * torch.randn(n_dup, self.n_nodes, device=self.device)
-        noise = w_coef * noise_raw.repeat(1, 1, n_num).contiguous().view(-1, self.n_nodes).T
+        noise = w_coef * noise_raw.repeat(n_num, 1).T
         
         if self.integration_method == 'euler':
             # Euler method: y(t+dt) = y(t) + f(y(t))*dt + noise
