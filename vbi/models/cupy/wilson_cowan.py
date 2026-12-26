@@ -181,6 +181,12 @@ class WC_sde(BaseCupyModel):
                 
 
     def set_initial_state(self):
+        if self.initial_state is not None:
+            if self.seed is not None:
+                np.random.seed(self.seed)  # as for a random initial state
+            self.x0 = prepare_vec(self.initial_state, self.num_sim, self.engine, self.dtype)
+            return
+
         self.x0 = set_initial_state(
             self.nn,
             self.num_sim,
@@ -275,6 +281,14 @@ class WC_sde(BaseCupyModel):
     def run(self, x0=None, tspan=None, verbose=True):
         '''
         Run the Wilson-Cowan model
+
+        Parameters
+        ----------
+        x0 : array, optional
+            Initial state, used instead of `initial_state`. Shape
+            (2*num_nodes, num_sim), or (2*num_nodes,) to use the same state
+            in all simulations.
+
         #TODO: optimize memory usage
         '''
         
@@ -283,7 +297,7 @@ class WC_sde(BaseCupyModel):
         if x0 is None:
             self.set_initial_state()
         else:
-            self.x0 = x0
+            self.x0 = prepare_vec(x0, self.num_sim, self.engine, self.dtype)
             
         if tspan is None:
             t = np.arange(0.0, self.t_end, self.dt)
