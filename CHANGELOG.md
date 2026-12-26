@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Output changes
 These fixes change feature values. Extract the affected features again and retrain models trained on them; do not use a previously trained posterior with newly extracted features.
 
+- `SL_sde` (Numba): affected when `G` is not zero. The second stage of the Heun step used the neighbours' states of the first stage, so coupled oscillators ran too slowly (30 Hz instead of 40 Hz for two synchronous nodes with `G=5` and the default `dt`). The largest stable `G * dt` is lower than before; reduce `dt` if the output contains NaN. Simulate again and retrain posteriors that used this model.
 - `calc_entropy_bin`: affected for every input, including the default settings. It used the whole array instead of each region, so all regions got the same value (`inf` for one region, always 0 for two regions). (#87)
 - `calc_envelope`: amplitude statistics were repeated and did not match their labels, including with the default settings. (#80)
 - `calc_skewness`: affected only with `indices`, which were ignored. (#87)
